@@ -1,0 +1,67 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Profile - Video Authentication System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-user-circle fa-5x text-primary mb-3"></i>
+                        <h2 class="fw-bold">{{ user.get_full_name|default:user.username }}</h2>
+                        <p class="text-muted">@{{ user.username }}</p>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card bg-light mb-3">
+                                <div class="card-body">
+                                    <h5 class="card-title">
+                                        <i class="fas fa-info-circle text-primary me-2"></i>
+                                        Account Information
+                                    </h5>
+                                    <p><strong>Username:</strong> {{ user.username }}</p>
+                                    <p><strong>Email:</strong> {{ user.email|default:"Not provided" }}</p>
+                                    <p><strong>First Name:</strong> {{ user.first_name|default:"Not provided" }}</p>
+                                    <p><strong>Last Name:</strong> {{ user.last_name|default:"Not provided" }}</p>
+                                    <p><strong>Date Joined:</strong> {{ profile.date_joined|date:"F d, Y" }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card bg-light mb-3">
+                                <div class="card-body">
+                                    <h5 class="card-title">
+                                        <i class="fas fa-chart-bar text-primary me-2"></i>
+                                        Video Statistics
+                                    </h5>
+                                    <p><strong>Total Videos:</strong> {{ user.video_set.count }}</p>
+                                    <p><strong>Verified Videos:</strong> 
+                                        {{ user.video_set.filter.status='verified'|length }}
+                                    </p>
+                                    <p><strong>Duplicate Videos:</strong> 
+                                        {{ user.video_set.filter.status='duplicate'|length }}
+                                    </p>
+                                    <p><strong>Member Since:</strong> {{ profile.date_joined|timesince }} ago</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <a href="{% url 'videos:video_list' %}" class="btn btn-primary me-2">
+                            <i class="fas fa-list me-2"></i>View My Videos
+                        </a>
+                        <a href="{% url 'videos:upload_video' %}" class="btn btn-success">
+                            <i class="fas fa-upload me-2"></i>Upload New Video
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

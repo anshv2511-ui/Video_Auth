@@ -1,0 +1,172 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}{{ video.title }} - Video Authentication System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Video Details Card -->
+            <div class="card shadow">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-video text-primary me-2"></i>
+                        {{ video.title }}
+                    </h4>
+                    <span class="badge bg-{% if video.status == 'verified' %}success{% else %}warning{% endif %} fs-6">
+                        <i class="fas fa-{% if video.status == 'verified' %}check{% else %}copy{% endif %} me-1"></i>
+                        {{ video.get_status_display }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    {% if video.description %}
+                        <div class="mb-4">
+                            <h6><i class="fas fa-align-left text-primary me-2"></i>Description</h6>
+                            <p class="text-muted">{{ video.description }}</p>
+                        </div>
+                    {% endif %}
+
+                    <!-- Video Information -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-info-circle text-primary me-2"></i>Video Information</h6>
+                            <table class="table table-sm">
+                                <tr>
+                                    <td><i class="fas fa-calendar text-muted me-2"></i>Uploaded:</td>
+                                    <td>{{ video.uploaded_at|date:"F d, Y - g:i A" }}</td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-weight-hanging text-muted me-2"></i>File Size:</td>
+                                    <td>{{ video.get_file_size_display }}</td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-file text-muted me-2"></i>File Name:</td>
+                                    <td>{{ video.video_file.name|basename }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-fingerprint text-primary me-2"></i>Digital Fingerprint</h6>
+                            <div class="alert alert-light">
+                                <small class="font-monospace text-break">{{ video.sha256_hash }}</small>
+                            </div>
+                            <small class="text-muted">
+                                <i class="fas fa-shield-alt me-1"></i>
+                                SHA-256 hash used for duplicate detection
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Video Player -->
+                    <div class="mb-4">
+                        <h6><i class="fas fa-play-circle text-primary me-2"></i>Video Preview</h6>
+                        <div class="ratio ratio-16x9">
+                            <video controls class="rounded">
+                                <source src="{{ video.video_file.url }}" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-2">
+                        <a href="{{ video.video_file.url }}" download class="btn btn-outline-primary">
+                            <i class="fas fa-download me-2"></i>Download
+                        </a>
+                        <a href="{% url 'videos:delete_video' video.id %}" class="btn btn-outline-danger">
+                            <i class="fas fa-trash me-2"></i>Delete
+                        </a>
+                        <a href="{% url 'videos:video_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to List
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- Status Information -->
+            <div class="card shadow mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie text-primary me-2"></i>
+                        Status Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if video.status == 'verified' %}
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle fa-2x mb-2 d-block"></i>
+                            <h6>Verified Video</h6>
+                            <p class="mb-0 small">This video is unique and has not been uploaded before.</p>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-copy fa-2x mb-2 d-block"></i>
+                            <h6>Duplicate Detected</h6>
+                            <p class="mb-0 small">This video matches content that was previously uploaded.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Duplicate Videos (if applicable) -->
+            {% if video.status == 'duplicate' and duplicate_videos %}
+                <div class="card shadow">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-clone text-warning me-2"></i>
+                            Related Duplicates
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-muted small mb-3">
+                            Other videos with the same SHA-256 hash:
+                        </p>
+                        {% for dup_video in duplicate_videos %}
+                            <div class="border rounded p-2 mb-2">
+                                <h6 class="mb-1">{{ dup_video.title }}</h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-user me-1"></i>{{ dup_video.user.username }}
+                                    <br>
+                                    <i class="fas fa-calendar me-1"></i>{{ dup_video.uploaded_at|date:"M d, Y" }}
+                                </small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Technical Details -->
+            <div class="card shadow mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cog text-primary me-2"></i>
+                        Technical Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm table-borderless">
+                        <tr>
+                            <td class="text-muted">Algorithm:</td>
+                            <td>SHA-256</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Hash Length:</td>
+                            <td>64 characters</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Collision Probability:</td>
+                            <td>~0% (cryptographically secure)</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Processing:</td>
+                            <td>Chunked reading (4KB blocks)</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

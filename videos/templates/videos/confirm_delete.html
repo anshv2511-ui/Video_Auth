@@ -1,0 +1,65 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Delete Video - Video Authentication System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Confirm Delete
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-warning me-2"></i>
+                        <strong>Warning:</strong> This action cannot be undone!
+                    </div>
+                    
+                    <p>Are you sure you want to delete the following video?</p>
+                    
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ video.title }}</h5>
+                            {% if video.description %}
+                                <p class="card-text text-muted">{{ video.description|truncatechars:150 }}</p>
+                            {% endif %}
+                            <div class="small text-muted">
+                                <p class="mb-1">
+                                    <i class="fas fa-calendar me-2"></i>
+                                    Uploaded: {{ video.uploaded_at|date:"F d, Y - g:i A" }}
+                                </p>
+                                <p class="mb-1">
+                                    <i class="fas fa-weight-hanging me-2"></i>
+                                    Size: {{ video.get_file_size_display }}
+                                </p>
+                                <p class="mb-0">
+                                    <i class="fas fa-{% if video.status == 'verified' %}check{% else %}copy{% endif %} me-2"></i>
+                                    Status: 
+                                    <span class="badge bg-{% if video.status == 'verified' %}success{% else %}warning{% endif %}">
+                                        {{ video.get_status_display }}
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger me-2">
+                            <i class="fas fa-trash me-2"></i>Yes, Delete Video
+                        </button>
+                    </form>
+                    <a href="{% url 'videos:video_detail' video.id %}" class="btn btn-secondary">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

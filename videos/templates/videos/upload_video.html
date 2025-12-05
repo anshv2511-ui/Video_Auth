@@ -1,0 +1,156 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Upload Video - Video Authentication System{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-upload me-2"></i>Upload New Video
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>How it works:</strong> Our system generates a SHA-256 digital fingerprint of your video 
+                        to detect duplicates. If the same video was uploaded before, it will be marked as "Duplicate", 
+                        otherwise as "Verified".
+                    </div>
+
+                    {% if form.errors %}
+                        <div class="alert alert-danger">
+                            <h6><i class="fas fa-exclamation-triangle me-2"></i>Please correct the following errors:</h6>
+                            <ul class="mb-0">
+                                {% for field, errors in form.errors.items %}
+                                    {% for error in errors %}
+                                        <li>{{ field|title }}: {{ error }}</li>
+                                    {% endfor %}
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    <form method="post" enctype="multipart/form-data" id="uploadForm">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.title.id_for_label }}" class="form-label">
+                                <i class="fas fa-heading me-2"></i>Video Title *
+                            </label>
+                            {{ form.title }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                <i class="fas fa-align-left me-2"></i>Description
+                            </label>
+                            {{ form.description }}
+                            <div class="form-text">Optional: Provide a brief description of your video.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.video_file.id_for_label }}" class="form-label">
+                                <i class="fas fa-file-video me-2"></i>Video File *
+                            </label>
+                            {{ form.video_file }}
+                            {% if form.video_file.help_text %}
+                                <div class="form-text">{{ form.video_file.help_text }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Progress Bar (hidden initially) -->
+                        <div id="uploadProgress" class="mb-3" style="display: none;">
+                            <div class="progress">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     role="progressbar" style="width: 0%" id="progressBar">
+                                    <span id="progressText">0%</span>
+                                </div>
+                            </div>
+                            <small class="text-muted mt-1 d-block">
+                                <i class="fas fa-hourglass-half me-1"></i>
+                                Processing video and generating SHA-256 hash...
+                            </small>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                                <i class="fas fa-upload me-2"></i>Upload and Process Video
+                            </button>
+                            <a href="{% url 'videos:video_list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Videos
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Upload Instructions -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-question-circle text-info me-2"></i>
+                        Upload Guidelines
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-check-circle text-success me-2"></i>Supported Formats</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-file-video text-muted me-2"></i>MP4</li>
+                                <li><i class="fas fa-file-video text-muted me-2"></i>AVI</li>
+                                <li><i class="fas fa-file-video text-muted me-2"></i>MOV</li>
+                                <li><i class="fas fa-file-video text-muted me-2"></i>MKV</li>
+                                <li><i class="fas fa-file-video text-muted me-2"></i>WMV</li>
+                                <li><i class="fas fa-file-video text-muted me-2"></i>FLV</li>
+                                <li><i class="fas fa-file-video text-muted me-2"></i>WEBM</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-info-circle text-primary me-2"></i>Important Notes</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-weight-hanging text-muted me-2"></i>Maximum file size: 50MB</li>
+                                <li><i class="fas fa-fingerprint text-muted me-2"></i>SHA-256 hash generated automatically</li>
+                                <li><i class="fas fa-search text-muted me-2"></i>Duplicate detection is automatic</li>
+                                <li><i class="fas fa-clock text-muted me-2"></i>Processing time depends on file size</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('uploadForm').addEventListener('submit', function(e) {
+    const submitBtn = document.getElementById('submitBtn');
+    const progressDiv = document.getElementById('uploadProgress');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    
+    // Show progress and disable button
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+    progressDiv.style.display = 'block';
+    
+    // Simulate progress (since we can't track actual file upload progress easily)
+    let progress = 0;
+    const interval = setInterval(function() {
+        progress += Math.random() * 15;
+        if (progress > 90) progress = 90;
+        
+        progressBar.style.width = progress + '%';
+        progressText.textContent = Math.round(progress) + '%';
+    }, 500);
+    
+    // Clean up on actual form submission
+    setTimeout(function() {
+        clearInterval(interval);
+        progressBar.style.width = '100%';
+        progressText.textContent = '100%';
+    }, 2000);
+});
+</script>
+{% endblock %}
